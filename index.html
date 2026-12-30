@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mèo Đọc Truyện - Nhóm Dịch Độc Quyền</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f43f5e; }
+        .novel-content img { max-width: 100%; border-radius: 0.75rem; margin: 1.5rem auto; display: block; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2); }
+        .novel-content p { margin-bottom: 1.25rem; line-height: 1.8; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="app.navigate('home')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-500 to-orange-400 flex items-center justify-center shadow-lg shadow-rose-500/20">
+                        <i class="fa-solid fa-cat text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-white">Mèo Đọc Truyện</h1>
+                        <p class="text-[11px] text-rose-400 font-medium leading-none flex items-center gap-1.5">
+                            <span>Nhóm dịch độc quyền</span>
+                            <span id="db-status-dot" class="inline-block w-2 h-2 rounded-full bg-amber-400" title="Đang kiểm tra kết nối"></span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons (Dành cho Độc giả & Nhóm dịch) -->
+                <nav class="hidden md:flex items-center space-x-2">
+                    <button onclick="app.navigate('home')" id="nav-home" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-700 transition">
+                        <i class="fa-solid fa-book-open mr-2 text-rose-400"></i>Danh sách truyện
+                    </button>
+                    <button onclick="app.openReportModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-triangle-exclamation mr-2 text-amber-400"></i>Báo lỗi
+                    </button>
+                    <!-- Chỉ hiển thị khi Nhóm dịch đăng nhập -->
+                    <div id="admin-nav-links" class="hidden flex items-center space-x-2 pl-2 border-l border-slate-700">
+                        <button onclick="app.navigate('admin-add')" id="nav-admin-add" class="px-3 py-2 rounded-lg text-sm font-medium text-emerald-400 hover:bg-slate-800 transition">
+                            <i class="fa-solid fa-plus-circle mr-1"></i>Thêm truyện
+                        </button>
+                        <button onclick="app.navigate('admin-chapter')" id="nav-admin-chapter" class="px-3 py-2 rounded-lg text-sm font-medium text-sky-400 hover:bg-slate-800 transition">
+                            <i class="fa-solid fa-upload mr-1"></i>Đăng chương
+                        </button>
+                        <button onclick="app.navigate('admin-reports')" id="nav-admin-reports" class="px-3 py-2 rounded-lg text-sm font-medium text-amber-400 hover:bg-slate-800 transition relative">
+                            <i class="fa-solid fa-bug mr-1"></i>Báo lỗi
+                            <span id="report-badge" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                        </button>
+                        <button onclick="app.navigate('admin-ads')" id="nav-admin-ads" class="px-3 py-2 rounded-lg text-sm font-medium text-purple-400 hover:bg-slate-800 transition">
+                            <i class="fa-solid fa-rectangle-ad mr-1"></i>Quảng cáo
+                        </button>
+                    </div>
+                </nav>
+
+                <!-- Right Actions: Switch Admin / Reader -->
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button id="follow-group-btn" onclick="app.toggleFollowGroup()" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-rose-400 border border-rose-500/30 transition shadow flex items-center">
+                        <i id="follow-group-icon" class="fa-regular fa-bell mr-1.5"></i>
+                        <span id="follow-group-text" class="hidden sm:inline">Theo dõi</span>
+                    </button>
+                    <button id="auth-btn" onclick="app.toggleAdminModal()" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition shadow-md flex items-center">
+                        <i class="fa-solid fa-shield-cat mr-1.5"></i>
+                        <span id="auth-btn-text">Quản trị</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Bar -->
+        <div class="md:hidden flex items-center justify-around border-t border-slate-800 py-2 bg-slate-900 px-2 overflow-x-auto text-xs">
+            <button onclick="app.navigate('home')" class="flex flex-col items-center px-3 py-1 text-slate-200"><i class="fa-solid fa-book-open text-rose-400 mb-1"></i>Truyện</button>
+            <button onclick="app.openReportModal()" class="flex flex-col items-center px-3 py-1 text-slate-200"><i class="fa-solid fa-triangle-exclamation text-amber-400 mb-1"></i>Báo lỗi</button>
+            <div id="mobile-admin-nav" class="hidden flex items-center space-x-3">
+                <button onclick="app.navigate('admin-add')" class="flex flex-col items-center px-2 py-1 text-emerald-400"><i class="fa-solid fa-plus-circle mb-1"></i>Thêm</button>
+                <button onclick="app.navigate('admin-chapter')" class="flex flex-col items-center px-2 py-1 text-sky-400"><i class="fa-solid fa-upload mb-1"></i>Đăng chương</button>
+                <button onclick="app.navigate('admin-reports')" class="flex flex-col items-center px-2 py-1 text-amber-400"><i class="fa-solid fa-bug mb-1"></i>QL Lỗi</button>
+                <button onclick="app.navigate('admin-ads')" class="flex flex-col items-center px-2 py-1 text-purple-400"><i class="fa-solid fa-rectangle-ad mb-1"></i>QC</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- BANNER QUẢNG CÁO TOP -->
+    <div id="ad-slot-top" class="max-w-7xl w-full mx-auto px-4 mt-4"></div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- VIEW 1: DANH SÁCH TRUYỆN (HOME) -->
+        <section id="view-home" class="space-y-6">
+            <!-- Lịch sử đọc tự động lưu -->
+            <div id="reading-history-banner" class="hidden bg-gradient-to-r from-slate-800 to-slate-900 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-clock-rotate-left text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-rose-400">Đang đọc dở (Tự động lưu)</span>
+                        <h3 id="history-title" class="text-base sm:text-lg font-bold text-white">Tên truyện</h3>
+                        <p id="history-chapter" class="text-xs sm:text-sm text-slate-400">Chương ...</p>
+                    </div>
+                </div>
+                <button id="history-continue-btn" class="w-full sm:w-auto px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-sm font-semibold transition shadow-md">
+                    Đọc tiếp ngay <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                </button>
+            </div>
+
+            <!-- Bộ lọc loại truyện & tìm kiếm -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="app.filterType('ALL')" class="type-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white transition" data-type="ALL">Tất cả</button>
+                        <button onclick="app.filterType('Manga')" class="type-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition" data-type="Manga">Manga (Nhật)</button>
+                        <button onclick="app.filterType('Manhua')" class="type-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition" data-type="Manhua">Manhua (Trung)</button>
+                        <button onclick="app.filterType('Manhwa')" class="type-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition" data-type="Manhwa">Manhwa (Hàn)</button>
+                        <button onclick="app.filterType('Novel')" class="type-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition" data-type="Novel">Tiểu thuyết</button>
+                        <button onclick="app.filterType('SAVED')" class="type-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-amber-400 hover:bg-slate-700 transition" data-type="SAVED"><i class="fa-solid fa-bookmark mr-1.5"></i>Đã lưu (<span id="saved-count">0</span>)</button>
+                    </div>
+                    <div class="relative w-full md:w-72">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="search-input" oninput="app.renderStories()" placeholder="Tìm tên truyện..." class="w-full pl-10 pr-4 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-rose-500">
+                    </div>
+                </div>
+
+                <!-- Danh sách tất cả thể loại -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-tags mr-1.5"></i>Thể loại phổ biến</span>
+                        <button onclick="app.filterGenre('ALL')" class="text-xs text-rose-400 hover:underline">Xem tất cả</button>
+                    </div>
+                    <div id="genre-list" class="flex flex-wrap gap-2 max-h-28 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <!-- Grid danh sách truyện -->
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold text-white flex items-center">
+                    <span class="w-2 h-6 bg-rose-500 rounded-full mr-3"></span>
+                    Kho truyện của Mèo Đọc Truyện
+                </h2>
+                <div class="flex items-center gap-2">
+                    <button onclick="app.syncFromCloud(true)" class="text-xs text-slate-300 hover:text-white bg-slate-900 px-3 py-1 rounded-full border border-slate-800 transition">
+                        <i class="fa-solid fa-rotate mr-1"></i>Đồng bộ
+                    </button>
+                    <span id="story-count" class="text-xs text-slate-400 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">0 bộ</span>
+                </div>
+            </div>
+
+            <div id="stories-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6"></div>
+        </section>
+
+        <!-- VIEW 2: CHI TIẾT BỘ TRUYỆN -->
+        <section id="view-detail" class="hidden space-y-6">
+            <button onclick="app.navigate('home')" class="inline-flex items-center text-sm text-slate-400 hover:text-white transition">
+                <i class="fa-solid fa-arrow-left mr-2"></i>Quay lại danh sách
+            </button>
+            <div id="detail-content"></div>
+        </section>
+
+        <!-- VIEW 3: TRANG ĐỌC TRUYỆN -->
+        <section id="view-reader" class="hidden space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 sticky top-16 z-30 shadow-xl">
+                <div class="flex items-center space-x-3 w-full sm:w-auto">
+                    <button id="reader-back-btn" class="p-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-white transition"><i class="fa-solid fa-arrow-left"></i></button>
+                    <div class="truncate">
+                        <h3 id="reader-story-title" class="font-bold text-sm sm:text-base text-white truncate">Tên truyện</h3>
+                        <p id="reader-chapter-title" class="text-xs text-rose-400">Chương ...</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2 w-full sm:w-auto justify-between sm:justify-end">
+                    <button id="reader-prev-btn" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs sm:text-sm font-medium text-white disabled:opacity-40 transition"><i class="fa-solid fa-chevron-left mr-1"></i>Trước</button>
+                    <button onclick="app.openReportModal(app.currentStoryId, app.currentChapterId)" class="px-3 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 rounded-xl text-xs sm:text-sm font-medium transition"><i class="fa-solid fa-flag mr-1"></i>Báo lỗi</button>
+                    <button id="reader-next-btn" class="px-3 py-2 bg-rose-600 hover:bg-rose-500 rounded-xl text-xs sm:text-sm font-medium text-white disabled:opacity-40 transition">Sau<i class="fa-solid fa-chevron-right ml-1"></i></button>
+                </div>
+            </div>
+
+            <div id="ad-slot-reader" class="max-w-3xl mx-auto"></div>
+            <div id="reader-body" class="max-w-4xl mx-auto bg-slate-900/60 border border-slate-800 rounded-2xl p-4 sm:p-8 min-h-[50vh]"></div>
+        </section>
+
+        <!-- VIEW 4: [ADMIN] THÊM BỘ TRUYỆN MỚI -->
+        <section id="view-admin-add" class="hidden max-w-3xl mx-auto space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <h2 class="text-xl font-bold text-white mb-1"><i class="fa-solid fa-plus-circle text-emerald-400 mr-2"></i>Thêm Bộ Truyện Mới</h2>
+                <p class="text-sm text-slate-400 mb-6">Nhóm dịch mặc định: <strong class="text-rose-400">Mèo Đọc Truyện</strong> (Độc quyền)</p>
+
+                <form id="form-add-story" onsubmit="app.handleAddStory(event)" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1.5">Tên bộ truyện *</label>
+                            <input type="text" id="new-title" required placeholder="Nhập tên truyện..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-rose-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1.5">Loại truyện *</label>
+                            <select id="new-type" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-rose-500">
+                                <option value="Manga">Manga (Nhật Bản)</option>
+                                <option value="Manhua">Manhua (Trung Quốc)</option>
+                                <option value="Manhwa">Manhwa (Hàn Quốc)</option>
+                                <option value="Novel">Tiểu thuyết (Light Novel / Web Novel)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1.5">Tác giả</label>
+                            <input type="text" id="new-author" placeholder="Đang cập nhật..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-rose-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1.5">Trạng thái</label>
+                            <select id="new-status" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-rose-500">
+                                <option value="Đang tiến hành">Đang tiến hành</option>
+                                <option value="Hoàn thành">Hoàn thành</option>
+                                <option value="Tạm ngưng">Tạm ngưng</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1.5">Ảnh bìa (Chọn file ảnh hoặc dán URL)</label>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="file" id="new-cover-file" accept="image/*" onchange="app.previewCoverFile(this)" class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-rose-600 file:text-white hover:file:bg-rose-500 cursor-pointer bg-slate-950 border border-slate-700 rounded-xl">
+                            <input type="url" id="new-cover-url" placeholder="Hoặc dán link ảnh bìa..." class="w-full px-4 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:border-rose-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Chọn thể loại</label>
+                        <div id="new-genres-checkboxes" class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-3 bg-slate-950 border border-slate-800 rounded-xl"></div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1.5">Tóm tắt nội dung</label>
+                        <textarea id="new-desc" rows="4" placeholder="Nhập mô tả truyện..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-rose-500"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-lg transition">
+                        <i class="fa-solid fa-save mr-2"></i>Lưu Bộ Truyện Mới
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- VIEW 5: [ADMIN] ĐĂNG CHƯƠNG -->
+        <section id="view-admin-chapter" class="hidden max-w-4xl mx-auto space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <h2 class="text-xl font-bold text-white mb-1"><i class="fa-solid fa-upload text-sky-400 mr-2"></i>Đăng Chương Mới</h2>
+                <p class="text-sm text-slate-400 mb-6">Hỗ trợ mọi định dạng ảnh cho truyện tranh & chèn ảnh + văn bản cho tiểu thuyết.</p>
+
+                <form id="form-add-chapter" onsubmit="app.handleAddChapter(event)" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1.5">Chọn bộ truyện *</label>
+                            <select id="chap-story-id" required onchange="app.onSelectStoryForChapter()" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-sky-500"></select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1.5">Tên / Số chương *</label>
+                            <input type="text" id="chap-title" required placeholder="VD: Chương 1: Khởi đầu" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Định dạng chương</label>
+                        <div class="flex gap-3">
+                            <label class="flex items-center space-x-2 px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl cursor-pointer">
+                                <input type="radio" name="chap-mode" value="comic" checked onchange="app.toggleChapterMode('comic')" class="accent-rose-500">
+                                <span class="text-sm font-medium text-white">Truyện tranh (Upload mọi loại ảnh)</span>
+                            </label>
+                            <label class="flex items-center space-x-2 px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl cursor-pointer">
+                                <input type="radio" name="chap-mode" value="novel" onchange="app.toggleChapterMode('novel')" class="accent-sky-500">
+                                <span class="text-sm font-medium text-white">Tiểu thuyết (Văn bản + Hình ảnh)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="panel-comic-upload" class="space-y-4 p-4 bg-slate-950 border border-slate-800 rounded-xl">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1.5">Chọn nhiều ảnh cùng lúc</label>
+                            <input type="file" id="chap-images-input" multiple accept="image/*" onchange="app.previewComicImages(this)" class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-sky-600 file:text-white hover:file:bg-sky-500 cursor-pointer">
+                        </div>
+                        <div id="comic-preview-list" class="grid grid-cols-3 sm:grid-cols-5 gap-3 max-h-60 overflow-y-auto"></div>
+                    </div>
+
+                    <div id="panel-novel-upload" class="hidden space-y-4 p-4 bg-slate-950 border border-slate-800 rounded-xl">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs text-slate-400">Hỗ trợ dán văn bản hoặc tải file `.txt`</span>
+                            <div class="flex items-center gap-2">
+                                <label class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-medium text-white cursor-pointer">
+                                    <i class="fa-solid fa-file-lines mr-1"></i>Tải file .txt
+                                    <input type="file" accept=".txt,.md,.html" onchange="app.loadNovelFile(this)" class="hidden">
+                                </label>
+                                <label class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 rounded-lg text-xs font-medium text-white cursor-pointer">
+                                    <i class="fa-solid fa-image mr-1"></i>Chèn ảnh vào giữa bài
+                                    <input type="file" accept="image/*" onchange="app.insertImageToNovel(this)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                        <textarea id="novel-editor-text" rows="10" oninput="app.updateNovelPreview()" placeholder="Viết hoặc dán nội dung tiểu thuyết tại đây..." class="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:border-sky-500 font-mono"></textarea>
+                        <div>
+                            <h4 class="text-xs font-semibold uppercase tracking-wider text-sky-400 mb-2">Xem trước hiển thị</h4>
+                            <div id="novel-live-preview" class="novel-content p-4 bg-slate-900 border border-slate-800 rounded-xl min-h-[120px] text-slate-200 text-sm"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl shadow-lg transition">
+                        <i class="fa-solid fa-paper-plane mr-2"></i>Xuất Bản Chương Ngay
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- VIEW 6: [ADMIN] QUẢN LÝ BÁO LỖI -->
+        <section id="view-admin-reports" class="hidden max-w-4xl mx-auto space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-white"><i class="fa-solid fa-bug text-amber-400 mr-2"></i>Quản Lý Báo Lỗi Từ Độc Giả</h2>
+                        <p class="text-sm text-slate-400">Xem và đánh dấu đã xử lý các lỗi ảnh, lỗi dịch thuật...</p>
+                    </div>
+                    <button onclick="app.clearAllResolvedReports()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs rounded-lg text-slate-300 transition">Xóa mục đã xong</button>
+                </div>
+                <div id="admin-reports-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 7: [ADMIN] QUẢN LÝ QUẢNG CÁO -->
+        <section id="view-admin-ads" class="hidden max-w-3xl mx-auto space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <h2 class="text-xl font-bold text-white mb-1"><i class="fa-solid fa-rectangle-ad text-purple-400 mr-2"></i>Quản Lý Quảng Cáo Kiếm Tiền</h2>
+                <p class="text-sm text-slate-400 mb-6">Thêm banner hình ảnh hiển thị trên trang chủ và trang đọc truyện.</p>
+
+                <form onsubmit="app.handleAddAd(event)" class="space-y-4 mb-8 p-4 bg-slate-950 border border-slate-800 rounded-xl">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Vị trí hiển thị</label>
+                            <select id="ad-position" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm">
+                                <option value="top">Đầu trang (Banner ngang)</option>
+                                <option value="reader">Trong trang đọc truyện</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Tiêu đề / Ghi chú QC</label>
+                            <input type="text" id="ad-title" required placeholder="VD: Quảng cáo Shop quần áo" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Link ảnh banner (URL)</label>
+                            <input type="url" id="ad-img-url" required placeholder="https://..." class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Link đích khi bấm vào</label>
+                            <input type="url" id="ad-target-url" required placeholder="https://..." class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white text-sm">
+                        </div>
+                    </div>
+                    <button type="submit" class="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-semibold rounded-xl text-sm transition">
+                        <i class="fa-solid fa-plus mr-1.5"></i>Thêm Quảng Cáo
+                    </button>
+                </form>
+
+                <h3 class="font-bold text-white mb-3">Danh sách quảng cáo đang chạy</h3>
+                <div id="admin-ads-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="font-bold text-white"><i class="fa-solid fa-cat text-rose-400 mr-2"></i>Mèo Đọc Truyện</p>
+            <p class="text-xs text-slate-400">Toàn bộ nội dung được biên dịch và quản lý độc quyền bởi nhóm dịch Mèo Đọc Truyện.</p>
+            <p class="text-[11px] text-slate-500">Đồng bộ Supabase REST API + tự động lưu lịch sử đọc trên thiết bị.</p>
+        </div>
+    </footer>
+
+    <!-- MODAL: BÁO LỖI -->
+    <div id="modal-report" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-triangle-exclamation text-amber-400 mr-2"></i>Báo Lỗi Truyện</h3>
+                <button onclick="app.closeReportModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form onsubmit="app.handleSubmitReport(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">Bộ truyện (tùy chọn)</label>
+                    <input type="text" id="report-story-name" placeholder="Tên truyện gặp lỗi..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">Loại lỗi</label>
+                    <select id="report-type" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm">
+                        <option value="Lỗi hình ảnh không hiển thị">Lỗi hình ảnh không hiển thị</option>
+                        <option value="Lỗi chính tả / dịch thuật">Lỗi chính tả / dịch thuật</option>
+                        <option value="Sai thứ tự chương / thiếu trang">Sai thứ tự chương / thiếu trang</option>
+                        <option value="Lỗi giao diện / khác">Lỗi giao diện / khác</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">Chi tiết lỗi *</label>
+                    <textarea id="report-message" required rows="3" placeholder="Mô tả rõ lỗi bạn gặp phải..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl transition">Gửi Báo Lỗi</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ĐĂNG NHẬP QUẢN TRỊ -->
+    <div id="modal-admin-login" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 mx-auto rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mb-2">
+                    <i class="fa-solid fa-lock text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">Khu Vực Nhóm Dịch</h3>
+                <p class="text-xs text-slate-400 mt-1">Chỉ dành cho <strong class="text-rose-400">Mèo Đọc Truyện</strong></p>
+            </div>
+            <form onsubmit="app.handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Mật khẩu quản trị</label>
+                    <input type="password" id="admin-password" required placeholder="Nhập mật khẩu..." class="w-full px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:border-rose-500">
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="app.closeAdminModal()" class="w-1/2 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-sm font-medium">Hủy</button>
+                    <button type="submit" class="w-1/2 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-sm font-bold">Mở khóa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-5 py-3 rounded-xl bg-slate-800 border border-slate-600 text-white text-sm font-medium shadow-2xl flex items-center space-x-2">
+        <i id="toast-icon" class="fa-solid fa-check-circle text-emerald-400"></i>
+        <span id="toast-msg">Thông báo</span>
+    </div>
+
+    <script>
+        // --- CẤU HÌNH SUPABASE REST API ---
+        const SUPABASE_CONFIG = {
+            restUrl: 'https://ydkcwbbjldqdplonuovn.supabase.co/rest/v1/',
+            publishableKey: 'sb_publishable___DABFgmzNz_jtKaLBeixA_C5i6crmI'
+        };
+
+        const sb = {
+            headers(prefer = 'return=representation') {
+                return {
+                    'apikey': SUPABASE_CONFIG.publishableKey,
+                    'Authorization': `Bearer ${SUPABASE_CONFIG.publishableKey}`,
+                    'Content-Type': 'application/json',
+                    'Prefer': prefer
+                };
+            },
+            async request(table, { method = 'GET', query = '', body = null } = {}) {
+                const url = `${SUPABASE_CONFIG.restUrl}${table}${query}`;
+                const res = await fetch(url, {
+                    method,
+                    headers: this.headers(),
+                    body: body ? JSON.stringify(body) : null
+                });
+                if (!res.ok) {
+                    const txt = await res.text().catch(() => '');
+                    throw new Error(`Supabase ${method} ${table} [${res.status}]: ${txt}`);
+                }
+                if (res.status === 204) return null;
+                const text = await res.text();
+                return text ? JSON.parse(text) : null;
+            },
+            select(table, query = '?select=*') {
+                return this.request(table, { method: 'GET', query });
+            },
+            upsert(table, payload, onConflict = 'id') {
+                return this.request(table, {
+                    method: 'POST',
+                    query: `?on_conflict=${encodeURIComponent(onConflict)}`,
+                    body: payload
+                });
+            },
+            patch(table, id, payload) {
+                return this.request(table, {
+                    method: 'PATCH',
+                    query: `?id=eq.${encodeURIComponent(id)}`,
+                    body: payload
+                });
+            },
+            delete(table, id) {
+                return this.request(table, {
+                    method: 'DELETE',
+                    query: `?id=eq.${encodeURIComponent(id)}`
+                });
+            }
+        };
+
+        const ALL_GENRES = [
+            "Action", "Adventure", "Chuyển sinh", "Comedy", "Cooking", "Cổ đại",
+            "Drama", "Ecchi", "Fantasy", "Gender Bender", "Harem", "Historical",
+            "Horror", "Isekai", "Josei", "Martial Arts", "Mecha", "Mystery",
+            "Ngôn tình", "Psychological", "Romance", "School Life", "Sci-fi",
+            "Seinen", "Shoujo", "Shounen", "Slice of Life", "Sports",
+            "Supernatural", "Tragedy", "Trọng sinh", "Tu tiên", "Webtoon", "Xuyên không"
+        ];
+
+        const DEFAULT_STORIES = [
+            {
+                id: 'story-1',
+                title: 'Mèo Béo Tu Tiên Ký',
+                type: 'Manhua',
+                author: 'Mèo Mũm Mĩm',
+                group: 'Mèo Đọc Truyện',
+                status: 'Đang tiến hành',
+                likes: 0,
+                genres: ['Action', 'Comedy', 'Tu tiên', 'Fantasy'],
+                cover: 'https://placehold.co/300x420/be123c/ffffff?text=Meo+Beo+Tu+Tien',
+                description: 'Một chú mèo hoang vô tình ăn phải tiên đan ngàn năm, từ đó bước lên con đường tu tiên đầy hài hước và bá đạo.',
+                chapters: [
+                    {
+                        id: 'c-101',
+                        title: 'Chương 1: Nuốt nhầm tiên đan',
+                        mode: 'novel',
+                        content: '<p>Giữa màn đêm tĩnh mịch trên đỉnh Thanh Vân, chú mèo cam béo ú đang lén lút mò vào luyện đan phòng...</p><img src="https://placehold.co/600x350/1e293b/f43f5e?text=Minh+Hoa+Chuong+1" alt="Minh họa"><p>Vừa cắn một miếng tiên đan, toàn thân nó phát sáng rực rỡ!</p>'
+                    }
+                ]
+            },
+            {
+                id: 'story-2',
+                title: 'Thợ Săn Bóng Đêm',
+                type: 'Manhwa',
+                author: 'Park J.',
+                group: 'Mèo Đọc Truyện',
+                status: 'Đang tiến hành',
+                likes: 0,
+                genres: ['Action', 'Supernatural', 'Webtoon', 'Fantasy'],
+                cover: 'https://placehold.co/300x420/1d4ed8/ffffff?text=Tho+San+Bong+Dem',
+                description: 'Trong thế giới đầy rẫy hầm ngục, một thợ săn cấp F thức tỉnh năng lực điều khiển bóng tối tối thượng.',
+                chapters: [
+                    {
+                        id: 'c-201',
+                        title: 'Chương 1: Cánh cổng thức tỉnh',
+                        mode: 'comic',
+                        images: [
+                            'https://placehold.co/700x900/0f172a/38bdf8?text=Trang+1+-+Manhwa',
+                            'https://placehold.co/700x900/1e293b/f43f5e?text=Trang+2+-+Manhwa'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'story-3',
+                title: 'Kiếm Sĩ Học Đường',
+                type: 'Manga',
+                author: 'Takahashi R.',
+                group: 'Mèo Đọc Truyện',
+                status: 'Hoàn thành',
+                likes: 0,
+                genres: ['Action', 'School Life', 'Shounen', 'Comedy'],
+                cover: 'https://placehold.co/300x420/047857/ffffff?text=Kiem+Si+Hoc+Duong',
+                description: 'Câu chuyện về nam sinh trung học vô tình nhặt được thanh kiếm cổ và phải bảo vệ ngôi trường khỏi quái vật.',
+                chapters: [
+                    {
+                        id: 'c-301',
+                        title: 'Chương 1: Cuộc gặp gỡ định mệnh',
+                        mode: 'comic',
+                        images: [
+                            'https://placehold.co/700x900/111827/10b981?text=Trang+1+-+Manga'
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        const DEFAULT_ADS = [
+            {
+                id: 'ad-1',
+                position: 'top',
+                title: 'Banner Quảng Cáo Mẫu - Mèo Đọc Truyện',
+                imgUrl: 'https://placehold.co/1200x120/1e293b/f43f5e?text=VI+TRI+QUANG+CAO+TOP+(CO+THE+THAY+DOI+TRONG+QUAN+TRI)',
+                targetUrl: 'https://example.com'
+            }
+        ];
+
+        const app = {
+            isAdmin: false,
+            cloudOnline: false,
+            stories: [],
+            reports: [],
+            ads: [],
+            likedStories: [],
+            savedStories: [],
+            isFollowingGroup: false,
+            selectedType: 'ALL',
+            selectedGenre: 'ALL',
+            currentStoryId: null,
+            currentChapterId: null,
+            tempCoverData: '',
+            tempComicImages: [],
+
+            async init() {
+                this.stories = JSON.parse(localStorage.getItem('mdt_stories')) || DEFAULT_STORIES;
+                this.reports = JSON.parse(localStorage.getItem('mdt_reports')) || [];
+                this.ads = JSON.parse(localStorage.getItem('mdt_ads')) || DEFAULT_ADS;
+                this.likedStories = JSON.parse(localStorage.getItem('mdt_likes')) || [];
+                this.savedStories = JSON.parse(localStorage.getItem('mdt_saved')) || [];
+                this.isFollowingGroup = localStorage.getItem('mdt_follow_group') === 'true';
+
+                this.renderGenres();
+                this.renderStories();
+                this.renderHistoryBanner();
+                this.renderAds();
+                this.updateReportBadge();
+                this.updateFollowGroupUI();
+                this.updateSavedCount();
+
+                await this.syncFromCloud(false);
+            },
+
+            setCloudStatus(online, tooltip = '') {
+                this.cloudOnline = online;
+                const dot = document.getElementById('db-status-dot');
+                if (!dot) return;
+                dot.className = `inline-block w-2 h-2 rounded-full ${online ? 'bg-emerald-400' : 'bg-amber-400'}`;
+                dot.title = tooltip || (online ? 'Đã kết nối Supabase' : 'Đang dùng bộ nhớ cục bộ (LocalStorage)');
+            },
+
+            normalizeStoryRow(row) {
+                return {
+                    id: row.id,
+                    title: row.title || '',
+                    type: row.type || 'Manga',
+                    author: row.author || 'Đang cập nhật',
+                    group: row.group_name || row.group || 'Mèo Đọc Truyện',
+                    status: row.status || 'Đang tiến hành',
+                    likes: Number(row.likes || 0),
+                    genres: Array.isArray(row.genres) ? row.genres : [],
+                    cover: row.cover || 'https://placehold.co/300x420/be123c/ffffff?text=Meo+Doc+Truyen',
+                    description: row.description || '',
+                    chapters: Array.isArray(row.chapters) ? row.chapters : []
+                };
+            },
+
+            serializeStoryRow(story) {
+                const isBase64 = typeof story.cover === 'string' && story.cover.startsWith('data:');
+                const safeChapters = (story.chapters || []).map(ch => {
+                    if (ch.mode === 'comic') {
+                        const imgs = (ch.images || []).filter(img => typeof img === 'string' && !img.startsWith('data:'));
+                        return { ...ch, images: imgs };
+                    }
+                    const content = typeof ch.content === 'string' && ch.content.length < 250000 ? ch.content : '';
+                    return { ...ch, content };
+                });
+
+                return {
+                    id: story.id,
+                    title: story.title,
+                    type: story.type,
+                    author: story.author,
+                    group_name: story.group || 'Mèo Đọc Truyện',
+                    status: story.status,
+                    likes: Number(story.likes || 0),
+                    genres: story.genres || [],
+                    cover: isBase64 ? 'https://placehold.co/300x420/be123c/ffffff?text=Meo+Doc+Truyen' : story.cover,
+                    description: story.description || '',
+                    chapters: safeChapters
+                };
+            },
+
+            normalizeAdRow(row) {
+                return {
+                    id: row.id,
+                    position: row.position || 'top',
+                    title: row.title || '',
+                    imgUrl: row.img_url || row.imgUrl || '',
+                    targetUrl: row.target_url || row.targetUrl || 'https://example.com'
+                };
+            },
+
+            serializeAdRow(ad) {
+                return {
+                    id: ad.id,
+                    position: ad.position,
+                    title: ad.title,
+                    img_url: ad.imgUrl,
+                    target_url: ad.targetUrl
+                };
+            },
+
+            normalizeReportRow(row) {
+                return {
+                    id: row.id,
+                    storyName: row.story_name || row.storyName || 'Không rõ',
+                    type: row.type || 'Lỗi giao diện / khác',
+                    message: row.message || '',
+                    status: row.status || 'Chưa xử lý',
+                    time: row.created_at ? new Date(row.created_at).toLocaleString('vi-VN') : (row.time || '')
+                };
+            },
+
+            serializeReportRow(rep) {
+                return {
+                    id: rep.id,
+                    story_name: rep.storyName,
+                    type: rep.type,
+                    message: rep.message,
+                    status: rep.status
+                };
+            },
+
+            async syncFromCloud(showNotice = false) {
+                try {
+                    const [storiesRes, reportsRes, adsRes] = await Promise.allSettled([
+                        sb.select('stories', '?select=*'),
+                        sb.select('reports', '?select=*'),
+                        sb.select('ads', '?select=*')
+                    ]);
+
+                    let anySuccess = false;
+                    if (storiesRes.status === 'fulfilled' && Array.isArray(storiesRes.value)) {
+                        anySuccess = true;
+                        if (storiesRes.value.length > 0) {
+                            this.stories = storiesRes.value.map(r => this.normalizeStoryRow(r));
+                        }
+                    }
+                    if (reportsRes.status === 'fulfilled' && Array.isArray(reportsRes.value)) {
+                        anySuccess = true;
+                        this.reports = reportsRes.value.map(r => this.normalizeReportRow(r));
+                    }
+                    if (adsRes.status === 'fulfilled' && Array.isArray(adsRes.value)) {
+                        anySuccess = true;
+                        if (adsRes.value.length > 0) {
+                            this.ads = adsRes.value.map(r => this.normalizeAdRow(r));
+                        }
+                    }
+
+                    this.saveLocalOnly();
+                    this.setCloudStatus(anySuccess, anySuccess ? 'Đã đồng bộ Supabase' : 'Chưa tạo bảng trên Supabase, đang dùng LocalStorage');
+                    this.renderStories();
+                    this.renderAds();
+                    this.updateReportBadge();
+                    this.renderHistoryBanner();
+
+                    if (showNotice) {
+                        this.showToast(anySuccess ? 'Đã đồng bộ dữ liệu từ Supabase!' : 'Đang dùng dữ liệu cục bộ (kiểm tra bảng Supabase).', !anySuccess);
+                    }
+                } catch (err) {
+                    console.warn(err);
+                    this.setCloudStatus(false, err.message);
+                    if (showNotice) this.showToast('Không thể đồng bộ Supabase, đang dùng LocalStorage.', true);
+                }
+            },
+
+            saveLocalOnly() {
+                localStorage.setItem('mdt_stories', JSON.stringify(this.stories));
+                localStorage.setItem('mdt_reports', JSON.stringify(this.reports));
+                localStorage.setItem('mdt_ads', JSON.stringify(this.ads));
+                localStorage.setItem('mdt_likes', JSON.stringify(this.likedStories));
+                localStorage.setItem('mdt_saved', JSON.stringify(this.savedStories));
+                localStorage.setItem('mdt_follow_group', this.isFollowingGroup ? 'true' : 'false');
+            },
+
+            saveData() {
+                this.saveLocalOnly();
+            },
+
+            navigate(viewName) {
+                const views = ['home', 'detail', 'reader', 'admin-add', 'admin-chapter', 'admin-reports', 'admin-ads'];
+                views.forEach(v => {
+                    const el = document.getElementById(`view-${v}`);
+                    if (el) el.classList.toggle('hidden', v !== viewName);
+                });
+
+                if (viewName === 'home') {
+                    this.renderStories();
+                    this.renderHistoryBanner();
+                } else if (viewName === 'admin-chapter') {
+                    this.populateStorySelect();
+                } else if (viewName === 'admin-reports') {
+                    this.renderAdminReports();
+                } else if (viewName === 'admin-ads') {
+                    this.renderAdminAds();
+                }
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            showToast(msg, isError = false) {
+                const toast = document.getElementById('toast');
+                const toastMsg = document.getElementById('toast-msg');
+                const toastIcon = document.getElementById('toast-icon');
+                if (!toast || !toastMsg || !toastIcon) return;
+
+                toastMsg.textContent = msg;
+                toastIcon.className = isError
+                    ? 'fa-solid fa-circle-exclamation text-rose-400'
+                    : 'fa-solid fa-check-circle text-emerald-400';
+
+                toast.classList.remove('hidden');
+                clearTimeout(this._toastTimer);
+                this._toastTimer = setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 3200);
+            },
+
+            renderGenres() {
+                const genreList = document.getElementById('genre-list');
+                if (genreList) {
+                    genreList.innerHTML = ALL_GENRES.map(g => {
+                        const isActive = this.selectedGenre === g;
+                        return `<button onclick="app.filterGenre('${g}')" class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+                            isActive
+                                ? 'bg-rose-600 text-white border-rose-500'
+                                : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-rose-500 hover:text-white'
+                        }">${g}</button>`;
+                    }).join('');
+                }
+
+                const checkboxes = document.getElementById('new-genres-checkboxes');
+                if (checkboxes) {
+                    checkboxes.innerHTML = ALL_GENRES.map(g => `
+                        <label class="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer hover:text-white">
+                            <input type="checkbox" value="${g}" class="new-genre-cb accent-rose-500 rounded">
+                            <span>${g}</span>
+                        </label>
+                    `).join('');
+                }
+            },
+
+            filterType(type) {
+                this.selectedType = type;
+                document.querySelectorAll('.type-btn').forEach(btn => {
+                    const isActive = btn.dataset.type === type;
+                    btn.classList.toggle('active', isActive);
+                    if (isActive) {
+                        btn.classList.add('bg-rose-600', 'text-white');
+                        btn.classList.remove('bg-slate-800', 'text-slate-300', 'text-amber-400');
+                    } else {
+                        btn.classList.remove('bg-rose-600', 'text-white');
+                        btn.classList.add('bg-slate-800', btn.dataset.type === 'SAVED' ? 'text-amber-400' : 'text-slate-300');
+                    }
+                });
+                this.renderStories();
+            },
+
+            filterGenre(genre) {
+                this.selectedGenre = (this.selectedGenre === genre && genre !== 'ALL') ? 'ALL' : genre;
+                this.renderGenres();
+                this.renderStories();
+            },
+
+            updateFollowGroupUI() {
+                const btn = document.getElementById('follow-group-btn');
+                const icon = document.getElementById('follow-group-icon');
+                const text = document.getElementById('follow-group-text');
+                if (!btn) return;
+                if (this.isFollowingGroup) {
+                    btn.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-500/20 text-rose-400 border border-rose-500/50 transition shadow flex items-center';
+                    icon.className = 'fa-solid fa-bell mr-1.5';
+                    text.textContent = 'Đang theo dõi';
+                } else {
+                    btn.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition shadow flex items-center';
+                    icon.className = 'fa-regular fa-bell mr-1.5';
+                    text.textContent = 'Theo dõi';
+                }
+            },
+
+            toggleFollowGroup() {
+                this.isFollowingGroup = !this.isFollowingGroup;
+                this.saveData();
+                this.updateFollowGroupUI();
+                this.showToast(this.isFollowingGroup ? 'Đã theo dõi nhóm dịch Mèo Đọc Truyện!' : 'Đã hủy theo dõi nhóm dịch.');
+                if (this.currentStoryId && !document.getElementById('view-detail').classList.contains('hidden')) {
+                    this.openDetail(this.currentStoryId);
+                }
+            },
+
+            async toggleLikeStory(storyId) {
+                const story = this.stories.find(s => s.id === storyId);
+                if (!story) return;
+                if (typeof story.likes !== 'number') story.likes = 0;
+
+                const idx = this.likedStories.indexOf(storyId);
+                if (idx > -1) {
+                    this.likedStories.splice(idx, 1);
+                    story.likes = Math.max(0, story.likes - 1);
+                    this.showToast('Đã bỏ thích bộ truyện');
+                } else {
+                    this.likedStories.push(storyId);
+                    story.likes += 1;
+                    this.showToast('Đã thả tim cho bộ truyện!');
+                }
+                this.saveData();
+                this.renderStories();
+                if (this.currentStoryId === storyId && !document.getElementById('view-detail').classList.contains('hidden')) {
+                    this.openDetail(storyId);
+                }
+
+                try {
+                    await sb.patch('stories', storyId, { likes: story.likes });
+                } catch (e) {
+                    console.warn('Sync like failed:', e);
+                }
+            },
+
+            toggleSaveStory(storyId) {
+                const idx = this.savedStories.indexOf(storyId);
+                if (idx > -1) {
+                    this.savedStories.splice(idx, 1);
+                    this.showToast('Đã xóa truyện khỏi mục Đã lưu');
+                } else {
+                    this.savedStories.push(storyId);
+                    this.showToast('Đã lưu truyện vào thiết bị!');
+                }
+                this.saveData();
+                this.updateSavedCount();
+                this.renderStories();
+                if (this.currentStoryId === storyId && !document.getElementById('view-detail').classList.contains('hidden')) {
+                    this.openDetail(storyId);
+                }
+            },
+
+            updateSavedCount() {
+                const el = document.getElementById('saved-count');
+                if (el) el.textContent = this.savedStories.length;
+            },
+
+            renderStories() {
+                const query = document.getElementById('search-input').value.toLowerCase();
+                const filtered = this.stories.filter(s => {
+                    const matchType = this.selectedType === 'ALL' || (this.selectedType === 'SAVED' ? this.savedStories.includes(s.id) : s.type === this.selectedType);
+                    const matchGenre = this.selectedGenre === 'ALL' || (s.genres || []).includes(this.selectedGenre);
+                    const matchQuery = (s.title || '').toLowerCase().includes(query);
+                    return matchType && matchGenre && matchQuery;
+                });
+
+                document.getElementById('story-count').textContent = `${filtered.length} bộ`;
+                const grid = document.getElementById('stories-grid');
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">Không tìm thấy bộ truyện nào phù hợp.</div>`;
+                    return;
+                }
+
+                grid.innerHTML = filtered.map(story => {
+                    const isLiked = this.likedStories.includes(story.id);
+                    const isSaved = this.savedStories.includes(story.id);
+                    const likeCount = story.likes || 0;
+                    return `
+                    <div class="group bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-rose-500/60 transition shadow-lg flex flex-col">
+                        <div class="relative aspect-[3/4] overflow-hidden cursor-pointer" onclick="app.openDetail('${story.id}')">
+                            <img src="${story.cover}" onerror="this.src='https://placehold.co/300x420/1e293b/ffffff?text=Meo+Doc+Truyen'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-600 text-white shadow">${story.type}</span>
+                            <span class="absolute bottom-2 left-2 right-2 px-2 py-1 rounded-lg text-[10px] font-medium bg-black/75 backdrop-blur text-white truncate">
+                                ${(story.chapters || []).length} chương • ${story.status}
+                            </span>
+                        </div>
+                        <div class="p-3 flex flex-col flex-grow justify-between">
+                            <div>
+                                <h3 class="font-bold text-sm text-white line-clamp-2 cursor-pointer hover:text-rose-400 transition" onclick="app.openDetail('${story.id}')">${story.title}</h3>
+                                <p class="text-[11px] text-slate-400 mt-1"><i class="fa-solid fa-cat text-rose-400 mr-1"></i>${story.group}</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-800">
+                                <button onclick="app.toggleLikeStory('${story.id}')" class="text-xs font-medium ${isLiked ? 'text-rose-500' : 'text-slate-400 hover:text-rose-400'} transition flex items-center">
+                                    <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart mr-1"></i>${likeCount}
+                                </button>
+                                <button onclick="app.toggleSaveStory('${story.id}')" class="text-xs font-medium ${isSaved ? 'text-amber-400' : 'text-slate-400 hover:text-amber-400'} transition flex items-center">
+                                    <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark mr-1"></i>${isSaved ? 'Đã lưu' : 'Lưu'}
+                                </button>
+                            </div>
+                            ${this.isAdmin ? `
+                                <button onclick="app.deleteStory('${story.id}')" class="mt-3 w-full py-1.5 bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white rounded-lg text-xs font-semibold transition">
+                                    <i class="fa-solid fa-trash mr-1"></i>Xóa truyện
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                }).join('');
+            },
+
+            openDetail(storyId) {
+                const story = this.stories.find(s => s.id === storyId);
+                if (!story) return;
+                this.currentStoryId = storyId;
+                const isLiked = this.likedStories.includes(story.id);
+                const isSaved = this.savedStories.includes(story.id);
+                const likeCount = story.likes || 0;
+                const chapters = story.chapters || [];
+
+                const container = document.getElementById('detail-content');
+                container.innerHTML = `
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col md:flex-row gap-6">
+                        <img src="${story.cover}" class="w-48 sm:w-56 aspect-[3/4] object-cover rounded-xl shadow-lg mx-auto md:mx-0 flex-shrink-0">
+                        <div class="flex-grow space-y-4">
+                            <div>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-600 text-white">${story.type}</span>
+                                <span class="ml-2 px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300">${story.status}</span>
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">${story.title}</h2>
+                            <div class="text-sm text-slate-400 space-y-1">
+                                <p>Tác giả: <span class="text-white">${story.author || 'Đang cập nhật'}</span></p>
+                                <p>Nhóm dịch: <span class="text-rose-400 font-semibold">${story.group}</span></p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                ${(story.genres || []).map(g => `<span class="px-2.5 py-1 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-300">${g}</span>`).join('')}
+                            </div>
+                            <p class="text-sm text-slate-300 leading-relaxed">${story.description || 'Chưa có tóm tắt.'}</p>
+                            <div class="flex flex-wrap items-center gap-3 pt-2">
+                                ${chapters.length > 0 ? `
+                                    <button onclick="app.openReader('${story.id}', '${chapters[0].id}')" class="px-6 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl shadow-lg transition">
+                                        <i class="fa-solid fa-book-open mr-2"></i>Đọc từ đầu
+                                    </button>
+                                ` : '<p class="text-xs text-amber-400">Chưa có chương nào được đăng.</p>'}
+                                <button onclick="app.toggleLikeStory('${story.id}')" class="px-4 py-2.5 rounded-xl font-semibold text-sm border transition flex items-center ${isLiked ? 'bg-rose-500/20 text-rose-400 border-rose-500/50' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-rose-400'}">
+                                    <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart mr-2"></i>Thích (${likeCount})
+                                </button>
+                                <button onclick="app.toggleSaveStory('${story.id}')" class="px-4 py-2.5 rounded-xl font-semibold text-sm border transition flex items-center ${isSaved ? 'bg-amber-500/20 text-amber-400 border-amber-500/50' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-amber-400'}">
+                                    <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark mr-2"></i>${isSaved ? 'Đã lưu' : 'Lưu truyện'}
+                                </button>
+                                <button onclick="app.toggleFollowGroup()" class="px-4 py-2.5 rounded-xl font-semibold text-sm border transition flex items-center ${this.isFollowingGroup ? 'bg-sky-500/20 text-sky-400 border-sky-500/50' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-sky-400'}">
+                                    <i class="${this.isFollowingGroup ? 'fa-solid' : 'fa-regular'} fa-bell mr-2"></i>${this.isFollowingGroup ? 'Đang theo dõi nhóm' : 'Theo dõi nhóm dịch'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                        <h3 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-list mr-2 text-rose-400"></i>Danh sách chương (${chapters.length})</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            ${chapters.map(c => `
+                                <button onclick="app.openReader('${story.id}', '${c.id}')" class="text-left p-3 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl transition flex items-center justify-between">
+                                    <span class="text-sm font-medium text-white truncate">${c.title}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 ml-2">${c.mode === 'novel' ? 'Chữ' : 'Ảnh'}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                this.navigate('detail');
+            },
+
+            openReader(storyId, chapterId) {
+                const story = this.stories.find(s => s.id === storyId);
+                if (!story) return;
+                const chapters = story.chapters || [];
+                const chapIndex = chapters.findIndex(c => c.id === chapterId);
+                if (chapIndex === -1) return;
+                const chapter = chapters[chapIndex];
+
+                this.currentStoryId = storyId;
+                this.currentChapterId = chapterId;
+
+                localStorage.setItem('mdt_history', JSON.stringify({
+                    storyId: story.id,
+                    storyTitle: story.title,
+                    chapterId: chapter.id,
+                    chapterTitle: chapter.title,
+                    timestamp: Date.now()
+                }));
+
+                document.getElementById('reader-story-title').textContent = story.title;
+                document.getElementById('reader-chapter-title').textContent = chapter.title;
+                document.getElementById('reader-back-btn').onclick = () => this.openDetail(storyId);
+
+                const prevBtn = document.getElementById('reader-prev-btn');
+                const nextBtn = document.getElementById('reader-next-btn');
+                prevBtn.disabled = chapIndex === 0;
+                nextBtn.disabled = chapIndex === chapters.length - 1;
+                prevBtn.onclick = () => this.openReader(storyId, chapters[chapIndex - 1].id);
+                nextBtn.onclick = () => this.openReader(storyId, chapters[chapIndex + 1].id);
+
+                const body = document.getElementById('reader-body');
+                if (chapter.mode === 'novel') {
+                    body.innerHTML = `<div class="novel-content text-slate-200 text-base sm:text-lg leading-relaxed">${chapter.content || ''}</div>`;
+                } else {
+                    body.innerHTML = `<div class="flex flex-col items-center space-y-2">${(chapter.images || []).map(img => `<img src="${img}" class="max-w-full rounded-lg shadow">`).join('')}</div>`;
+                }
+
+                this.navigate('reader');
+            },
+
+            renderHistoryBanner() {
+                const history = JSON.parse(localStorage.getItem('mdt_history'));
+                const banner = document.getElementById('reading-history-banner');
+                if (!history) {
+                    banner.classList.add('hidden');
+                    return;
+                }
+                const exists = this.stories.some(s => s.id === history.storyId);
+                if (!exists) {
+                    banner.classList.add('hidden');
+                    return;
+                }
+                banner.classList.remove('hidden');
+                document.getElementById('history-title').textContent = history.storyTitle;
+                document.getElementById('history-chapter').textContent = history.chapterTitle;
+                document.getElementById('history-continue-btn').onclick = () => this.openReader(history.storyId, history.chapterId);
+            },
+
+            toggleAdminModal() {
+                if (this.isAdmin) {
+                    this.isAdmin = false;
+                    document.getElementById('admin-nav-links').classList.add('hidden');
+                    document.getElementById('mobile-admin-nav').classList.add('hidden');
+                    document.getElementById('auth-btn-text').textContent = 'Quản trị';
+                    this.showToast('Đã chuyển sang chế độ Độc giả');
+                    this.navigate('home');
+                } else {
+                    document.getElementById('modal-admin-login').classList.remove('hidden');
+                }
+            },
+
+            closeAdminModal() {
+                document.getElementById('modal-admin-login').classList.add('hidden');
+            },
+
+            handleAdminLogin(e) {
+                e.preventDefault();
+                const pw = document.getElementById('admin-password').value;
+                if (pw === 'meodoctruyen123') {
+                    this.isAdmin = true;
+                    document.getElementById('admin-nav-links').classList.remove('hidden');
+                    document.getElementById('mobile-admin-nav').classList.remove('hidden');
+                    document.getElementById('auth-btn-text').textContent = 'Thoát QT';
+                    document.getElementById('admin-password').value = '';
+                    this.closeAdminModal();
+                    this.showToast('Chào mừng nhóm dịch Mèo Đọc Truyện!');
+                    this.renderStories();
+                } else {
+                    this.showToast('Mật khẩu không đúng!', true);
+                }
+            },
+
+            previewCoverFile(input) {
+                const file = input.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => { this.tempCoverData = e.target.result; };
+                reader.readAsDataURL(file);
+            },
+
+            async handleAddStory(e) {
+                e.preventDefault();
+                const title = document.getElementById('new-title').value.trim();
+                const type = document.getElementById('new-type').value;
+                const author = document.getElementById('new-author').value.trim() || 'Đang cập nhật';
+                const status = document.getElementById('new-status').value;
+                const desc = document.getElementById('new-desc').value.trim();
+                const urlCover = document.getElementById('new-cover-url').value.trim();
+                const cover = this.tempCoverData || urlCover || 'https://placehold.co/300x420/be123c/ffffff?text=Meo+Doc+Truyen';
+                const genres = Array.from(document.querySelectorAll('.new-genre-cb:checked')).map(cb => cb.value);
+
+                const newStory = {
+                    id: 'story-' + Date.now(),
+                    title, type, author, status, genres, cover,
+                    group: 'Mèo Đọc Truyện',
+                    likes: 0,
+                    description: desc,
+                    chapters: []
+                };
+
+                this.stories.unshift(newStory);
+                this.tempCoverData = '';
+                this.saveData();
+                e.target.reset();
+                this.showToast('Đã thêm bộ truyện mới!');
+                this.navigate('home');
+
+                try {
+                    await sb.upsert('stories', this.serializeStoryRow(newStory));
+                    this.setCloudStatus(true);
+                } catch (err) {
+                    console.warn('Sync story failed:', err);
+                }
+            },
+
+            async deleteStory(storyId) {
+                this.stories = this.stories.filter(s => s.id !== storyId);
+                this.saveData();
+                this.renderStories();
+                this.showToast('Đã xóa bộ truyện khỏi danh sách');
+
+                try {
+                    await sb.delete('stories', storyId);
+                } catch (err) {
+                    console.warn('Delete story on Supabase failed:', err);
+                }
+            },
+
+            populateStorySelect() {
+                const sel = document.getElementById('chap-story-id');
+                sel.innerHTML = this.stories.map(s => `<option value="${s.id}">${s.title} (${s.type})</option>`).join('');
+            },
+
+            onSelectStoryForChapter() {
+                const story = this.stories.find(s => s.id === document.getElementById('chap-story-id').value);
+                if (story && story.type === 'Novel') {
+                    document.querySelector('input[name="chap-mode"][value="novel"]').checked = true;
+                    this.toggleChapterMode('novel');
+                }
+            },
+
+            toggleChapterMode(mode) {
+                document.getElementById('panel-comic-upload').classList.toggle('hidden', mode !== 'comic');
+                document.getElementById('panel-novel-upload').classList.toggle('hidden', mode !== 'novel');
+            },
+
+            previewComicImages(input) {
+                const files = Array.from(input.files);
+                this.tempComicImages = [];
+                const preview = document.getElementById('comic-preview-list');
+                preview.innerHTML = '';
+                files.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.tempComicImages.push(e.target.result);
+                        preview.innerHTML += `<img src="${e.target.result}" class="w-full h-28 object-cover rounded-lg border border-slate-700">`;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            },
+
+            loadNovelFile(input) {
+                const file = input.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('novel-editor-text').value = e.target.result;
+                    this.updateNovelPreview();
+                };
+                reader.readAsText(file);
+            },
+
+            insertImageToNovel(input) {
+                const file = input.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const ta = document.getElementById('novel-editor-text');
+                    ta.value += `\n<img src="${e.target.result}" alt="Minh họa">\n`;
+                    this.updateNovelPreview();
+                };
+                reader.readAsDataURL(file);
+            },
+
+            updateNovelPreview() {
+                const raw = document.getElementById('novel-editor-text').value;
+                const formatted = raw.split('\n').map(line => {
+                    const trimmed = line.trim();
+                    if (!trimmed) return '';
+                    if (trimmed.startsWith('<img')) return trimmed;
+                    return `<p>${trimmed}</p>`;
+                }).join('');
+                document.getElementById('novel-live-preview').innerHTML = formatted;
+            },
+
+            async handleAddChapter(e) {
+                e.preventDefault();
+                const storyId = document.getElementById('chap-story-id').value;
+                const title = document.getElementById('chap-title').value.trim();
+                const mode = document.querySelector('input[name="chap-mode"]:checked').value;
+                const story = this.stories.find(s => s.id === storyId);
+                if (!story) return;
+
+                if (mode === 'comic') {
+                    story.chapters.push({
+                        id: 'c-' + Date.now(),
+                        title,
+                        mode: 'comic',
+                        images: [...this.tempComicImages]
+                    });
+                } else {
+                    const content = document.getElementById('novel-live-preview').innerHTML;
+                    story.chapters.push({
+                        id: 'c-' + Date.now(),
+                        title,
+                        mode: 'novel',
+                        content
+                    });
+                }
+
+                this.tempComicImages = [];
+                document.getElementById('comic-preview-list').innerHTML = '';
+                document.getElementById('novel-live-preview').innerHTML = '';
+                this.saveData();
+                e.target.reset();
+                this.showToast('Đăng chương mới thành công!');
+                this.openDetail(storyId);
+
+                try {
+                    await sb.upsert('stories', this.serializeStoryRow(story));
+                } catch (err) {
+                    console.warn('Sync chapter failed:', err);
+                }
+            },
+
+            openReportModal(storyId = null) {
+                const story = this.stories.find(s => s.id === storyId);
+                document.getElementById('report-story-name').value = story ? story.title : '';
+                document.getElementById('modal-report').classList.remove('hidden');
+            },
+
+            closeReportModal() {
+                document.getElementById('modal-report').classList.add('hidden');
+            },
+
+            async handleSubmitReport(e) {
+                e.preventDefault();
+                const rep = {
+                    id: 'rep-' + Date.now(),
+                    storyName: document.getElementById('report-story-name').value || 'Không rõ',
+                    type: document.getElementById('report-type').value,
+                    message: document.getElementById('report-message').value,
+                    status: 'Chưa xử lý',
+                    time: new Date().toLocaleString('vi-VN')
+                };
+                this.reports.unshift(rep);
+                this.saveData();
+                this.updateReportBadge();
+                e.target.reset();
+                this.closeReportModal();
+                this.showToast('Cảm ơn bạn đã báo lỗi cho Mèo Đọc Truyện!');
+
+                try {
+                    await sb.upsert('reports', this.serializeReportRow(rep));
+                } catch (err) {
+                    console.warn('Sync report failed:', err);
+                }
+            },
+
+            updateReportBadge() {
+                const pending = this.reports.filter(r => r.status === 'Chưa xử lý').length;
+                const badge = document.getElementById('report-badge');
+                if (pending > 0) {
+                    badge.textContent = pending;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            },
+
+            renderAdminReports() {
+                const list = document.getElementById('admin-reports-list');
+                if (this.reports.length === 0) {
+                    list.innerHTML = `<p class="text-slate-400 text-sm text-center py-6">Không có báo lỗi nào.</p>`;
+                    return;
+                }
+                list.innerHTML = this.reports.map(r => `
+                    <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl flex flex-col sm:flex-row justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded ${r.status === 'Đã xử lý' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">${r.status}</span>
+                                <span class="text-sm font-bold text-white">${r.storyName}</span>
+                                <span class="text-xs text-slate-500">${r.time}</span>
+                            </div>
+                            <p class="text-xs text-rose-400 mb-1">${r.type}</p>
+                            <p class="text-sm text-slate-300">${r.message}</p>
+                        </div>
+                        ${r.status !== 'Đã xử lý' ? `
+                            <button onclick="app.resolveReport('${r.id}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg self-start">Đánh dấu xong</button>
+                        ` : ''}
+                    </div>
+                `).join('');
+            },
+
+            async resolveReport(id) {
+                const r = this.reports.find(x => x.id === id);
+                if (r) r.status = 'Đã xử lý';
+                this.saveData();
+                this.updateReportBadge();
+                this.renderAdminReports();
+
+                try {
+                    await sb.patch('reports', id, { status: 'Đã xử lý' });
+                } catch (err) {
+                    console.warn('Resolve report failed:', err);
+                }
+            },
+
+            async clearAllResolvedReports() {
+                const resolvedIds = this.reports.filter(r => r.status === 'Đã xử lý').map(r => r.id);
+                this.reports = this.reports.filter(r => r.status !== 'Đã xử lý');
+                this.saveData();
+                this.renderAdminReports();
+
+                for (const id of resolvedIds) {
+                    try { await sb.delete('reports', id); } catch (e) {}
+                }
+            },
+
+            renderAds() {
+                const topSlot = document.getElementById('ad-slot-top');
+                const readerSlot = document.getElementById('ad-slot-reader');
+                const topAds = this.ads.filter(a => a.position === 'top');
+                const readerAds = this.ads.filter(a => a.position === 'reader');
+
+                topSlot.innerHTML = topAds.map(a => `
+                    <a href="${a.targetUrl}" target="_blank" class="block rounded-xl overflow-hidden border border-slate-800 hover:opacity-90 transition shadow-md">
+                        <img src="${a.imgUrl}" alt="${a.title}" class="w-full max-h-28 object-cover">
+                    </a>
+                `).join('');
+
+                readerSlot.innerHTML = readerAds.map(a => `
+                    <a href="${a.targetUrl}" target="_blank" class="block rounded-xl overflow-hidden border border-slate-800 my-2 hover:opacity-90 transition">
+                        <img src="${a.imgUrl}" alt="${a.title}" class="w-full max-h-28 object-cover">
+                    </a>
+                `).join('');
+            },
+
+            async handleAddAd(e) {
+                e.preventDefault();
+                const ad = {
+                    id: 'ad-' + Date.now(),
+                    position: document.getElementById('ad-position').value,
+                    title: document.getElementById('ad-title').value,
+                    imgUrl: document.getElementById('ad-img-url').value,
+                    targetUrl: document.getElementById('ad-target-url').value
+                };
+                this.ads.push(ad);
+                this.saveData();
+                this.renderAds();
+                this.renderAdminAds();
+                e.target.reset();
+                this.showToast('Đã thêm quảng cáo mới!');
+
+                try {
+                    await sb.upsert('ads', this.serializeAdRow(ad));
+                } catch (err) {
+                    console.warn('Sync ad failed:', err);
+                }
+            },
+
+            async deleteAd(id) {
+                this.ads = this.ads.filter(a => a.id !== id);
+                this.saveData();
+                this.renderAds();
+                this.renderAdminAds();
+
+                try {
+                    await sb.delete('ads', id);
+                } catch (err) {
+                    console.warn('Delete ad failed:', err);
+                }
+            },
+
+            renderAdminAds() {
+                const list = document.getElementById('admin-ads-list');
+                list.innerHTML = this.ads.map(a => `
+                    <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between gap-3">
+                        <div class="flex items-center space-x-3">
+                            <img src="${a.imgUrl}" class="w-20 h-12 object-cover rounded border border-slate-700">
+                            <div>
+                                <p class="text-sm font-bold text-white">${a.title}</p>
+                                <p class="text-xs text-slate-400">Vị trí: ${a.position === 'top' ? 'Đầu trang' : 'Trong trang đọc'}</p>
+                            </div>
+                        </div>
+                        <button onclick="app.deleteAd('${a.id}')" class="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-600 text-rose-400 hover:text-white rounded-lg text-xs font-semibold transition">Xóa</button>
+                    </div>
+                `).join('');
+            }
+        };
+
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
